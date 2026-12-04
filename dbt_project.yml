@@ -74,6 +74,9 @@ models:
       # legacy analyzer.
       +pre_hook: ["SET enable_analyzer = 0"]
       +post_hook: ["SET enable_analyzer = 1"]
+      # ARCHIVED 2026-12-03 with models/execution/hopr (see models: execution: hopr: below).
+      hopr:
+        +enabled: false
     # Mixpanel privacy policy (two tiers):
     #   API : ALL mixpanel models are excluded from cerebro-api uniformly
     #         (enforced here via api.exclude_from_api: true).
@@ -194,6 +197,20 @@ models:
           +materialized: incremental
         marts:
           +materialized: table
+      hopr:
+        # ARCHIVED 2026-12-03. Every model under models/execution/hopr/ (HOPR mixnet and
+        # GnosisVPN) is disabled, together with models/contracts/hopr/ (contracts: hopr:
+        # above), the hopr_db source (sources: below) and the two HOPR seeds (seeds: below).
+        # Their writers, the hopr-blokli and hopr-network click-runner CronJobs, are
+        # suspended alongside (infrastructure-gnosis-analytics, click-runner/locals.tf) and
+        # the HOPR page of the metrics-dashboard is removed. Blokli, the source of the jura
+        # snapshots, has been unreachable since 2026-12-01; the team confirmed the archive
+        # on 2026-12-03. dbt does not drop disabled models, so their tables stay in the
+        # warehouse as they were at the last run. To revive: revert this change (it also
+        # restores semantic/authoring/execution/hopr/ and the generated entity overlays)
+        # once the CronJobs run again. Blokli snapshots cannot be backfilled, so the
+        # stopped period stays a gap in the jura series.
+        +enabled: false
   elementary:
     +schema: "elementary"
     # Elementary switched off 2026-09-15. Its result tables were never created on the GCP
@@ -213,6 +230,11 @@ sources:
     # checks.
     celo:
       +enabled: false
+    # ARCHIVED 2026-12-03 with models/execution/hopr (see models: execution: hopr: above).
+    # Disables the hopr_db source declared in models/crawlers_data/sources.yml.
+    crawlers_data:
+      hopr_db:
+        +enabled: false
 
 seeds:
   gnosis_dbt:
@@ -445,6 +467,7 @@ seeds:
     # topic0s across the two deployments, so `network` must stay on the grain
     # and ABIs must resolve per contract address, never per protocol.
     contracts_hopr_registry_static:
+      +enabled: false # ARCHIVED 2026-12-03 with models/execution/hopr (see models: execution: hopr:)
       +engine: MergeTree()
       +order_by: [address]
       +column_types:
@@ -461,6 +484,7 @@ seeds:
     # gnosis_vpn config-jura.toml. Anything absent here is deliberately left
     # unclassified rather than guessed.
     hopr_node_registry:
+      +enabled: false # ARCHIVED 2026-12-03 with models/execution/hopr (see models: execution: hopr:)
       +engine: MergeTree()
       +order_by: [network, node_address]
       +column_types:
