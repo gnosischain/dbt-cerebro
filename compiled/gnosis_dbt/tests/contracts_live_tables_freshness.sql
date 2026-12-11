@@ -1,5 +1,5 @@
 -- Freshness monitor for the full `tag:live` chain, not just the raw decode
--- layer: 4 raw contract-decode tables (refreshed by live.sh's 45s
+-- layer: 3 raw contract-decode tables (refreshed by live.sh's 45s
 -- `dbt run --select tag:live` loop) + int_live__dex_trades_raw (the unified
 -- staging->intermediate table behind the api_execution_live_trades* marts,
 -- refreshed on its own ~5min cadence per its own model description, owing to
@@ -25,12 +25,15 @@
 -- promptly rather than the original 3h. Returns offending
 -- tables/rows; passing = zero rows.
 --
--- NOTE: not yet wired into run_dbt_observability.sh's build_test_batches() —
--- none of the existing `tag:production,path:models/...` batches match a
--- standalone tests/*.sql file with no path under models/. Needs an explicit
--- batch entry (or a tag this test carries plus a matching selector) added to
--- that shared script to run automatically in the daily/preview cron; until
--- then, run manually with `dbt test --select contracts_live_tables_freshness`.
+-- contracts_BalancerV3_Vault_events_live is left out: the Vault emits a few
+-- events a week on Gnosis (23 in the 7 days to 2026-12-10), so its live table,
+-- which only holds the source TTL window, is empty most of the time. This check
+-- failed on 22 of the 30 nightly runs 2026-11-11..12-10; on 2026-12-10 this table
+-- was the only offending row, the other live tables being 1-4 minutes fresh.
+--
+-- Runs nightly: the cron's `tag:production,path:models/contracts` test batch
+-- reaches it through its contracts_* parents (dbt's eager indirect selection),
+-- and the execution/live api batch through api_execution_live_trades_freshness.
 
 
 
@@ -50,14 +53,6 @@ SELECT
     ,max(block_timestamp) AS max_block_timestamp
     ,dateDiff('minute', max(block_timestamp), now()) AS minutes_stale
 FROM `dbt`.`contracts_BalancerV2_Vault_events_live`
-HAVING minutes_stale > 60
-UNION ALL
-
-SELECT
-    'contracts_BalancerV3_Vault_events_live' AS table_name
-    ,max(block_timestamp) AS max_block_timestamp
-    ,dateDiff('minute', max(block_timestamp), now()) AS minutes_stale
-FROM `dbt`.`contracts_BalancerV3_Vault_events_live`
 HAVING minutes_stale > 60
 UNION ALL
 

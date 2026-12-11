@@ -47,6 +47,8 @@ discv5 AS (
 )
 
 SELECT
+    -- as-of date declared in schema.yml: the older of the two protocols' latest days (they normally match)
+    toDate(least(t2.date, t4.date)) AS date,
     t2.discv4_count AS discv4_count,
     ROUND((COALESCE(t2.discv4_count / NULLIF(t1.discv4_count, 0), 0) - 1) * 100, 1) AS change_discv4_pct,
     t4.discv5_count AS discv5_count,

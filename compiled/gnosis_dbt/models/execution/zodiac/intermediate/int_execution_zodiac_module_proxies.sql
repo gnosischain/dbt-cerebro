@@ -67,8 +67,8 @@ logs AS (
           
         
         
-        AND block_number > 49609354
-        AND block_timestamp >= toDateTime('2026-12-04 04:50:10')
+        AND block_number > 49728862
+        AND block_timestamp >= toDateTime('2026-12-11 05:47:10')
         
         
         
