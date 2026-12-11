@@ -138,7 +138,8 @@ build_test_batches() {
         rel_dir="${rel_dir%/*}"
 
         if [ -z "${seen_api_dirs[$rel_dir]:-}" ]; then
-          test_batches+=("tag:production,path:${rel_dir},api_*")
+          # path: globs files; a bare `api_*` is an FQN pattern (gnosis_dbt.<dir>...) and matched nothing.
+          test_batches+=("tag:production,path:${rel_dir}/api_*")
           seen_api_dirs["$rel_dir"]=1
         fi
       done < <(find "$PROJECT_DIR/models" -type f -path '*/marts/api_*.sql' -print | LC_ALL=C sort)

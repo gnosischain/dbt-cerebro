@@ -158,6 +158,11 @@ refresh/backfill.** New lesson? Use the `/incident` command (evidence required).
   a service's "published" view gated on the target's current config hash
   hid 2,207 days of GNO supply after an indexer config-model change; dbt now selects the
   published attempt over the base tables (PR #77, deployed 2026-09-09).
+- [cron-test-batches-select-nothing](cron-test-batches-select-nothing.md) `observed` —
+  the cron's `tag:production,path:<dir>,api_*` test batches matched nothing since
+  2026-04 (a bare `api_*` is an FQN pattern, never the model name), exited 0 and read
+  as PASS, so 243 api tests never ran; use `path:<dir>/api_*`. Fix in tree, pending
+  deploy.
 
 
 ## Process / registry
