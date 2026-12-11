@@ -49,6 +49,8 @@ discv5 AS (
 )
 
 SELECT
+    -- as-of date declared in schema.yml: the older of the two protocols' latest days (they normally match)
+    toDate(least(t2.date, t4.date)) AS date,
     t2.total_visits AS discv4_total_visits,
     t2.pct_successful AS discv4_pct_successful,
     t2.crawls AS discv4_crawls,
