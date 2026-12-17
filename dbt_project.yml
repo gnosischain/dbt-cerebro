@@ -87,6 +87,19 @@ models:
     # it to per-model overrides in schema.yml where the sensitive views
     # explicitly opt out.
     mixpanel_ga:
+      # ARCHIVED 2026-12-14. Every model under models/mixpanel_ga/ is disabled, together
+      # with the 18 models built on them under execution/gnosis_app and gnosis_app_gt
+      # (campaign attribution, journeys, funnel and GA-linked cards: models: execution:
+      # below), the mixpanel_ga source (sources: below) and the four seeds only they read
+      # (seeds: below). The Mixpanel data ends on 2026-11-30 and its ingestion is
+      # suspended. dbt does not drop disabled models, so their tables stay in the warehouse
+      # as they were at the last run. A disabled model keeps the tags and meta below in the
+      # manifest's `disabled` section, where the MCP reads them to keep the internal tables
+      # off raw SQL: never delete these model files without dropping their tables in the
+      # same change. To revive: revert this change (it also restores
+      # semantic/authoring/mixpanel_ga/ and the allowlist entries) once the ingestion runs
+      # again; models/mixpanel_ga/AGENTS.md covers the rebuild.
+      +enabled: false
       +tags: ["privacy:mixpanel_ga", "mixpanel_ga"]
       +meta:
         owner: analytics_team
@@ -163,6 +176,47 @@ models:
               privacy_tier: internal
               api:
                 exclude_from_api: true
+          # ARCHIVED 2026-12-14 with models/mixpanel_ga (see models: mixpanel_ga: above).
+          # These two intermediates and the fifteen marts below are built on Mixpanel data:
+          # the unified event stream, the attribution, journey and funnel chain on it, and
+          # the GA-linked card marts (on int_execution_gnosis_app_gp_card_ga_link,
+          # gnosis_app_gt: below).
+          int_execution_gnosis_app_coverage_daily:
+            +enabled: false
+          int_execution_gnosis_app_user_events_unified:
+            +enabled: false
+        marts:
+          # ARCHIVED 2026-12-14 with models/mixpanel_ga (see intermediate: above).
+          api_execution_gnosis_app_attribution_30d:
+            +enabled: false
+          api_execution_gnosis_app_attribution_60d:
+            +enabled: false
+          api_execution_gnosis_app_attribution_7d:
+            +enabled: false
+          api_execution_gnosis_app_funnel_summary:
+            +enabled: false
+          api_execution_gnosis_app_gp_card_ga_link_daily:
+            +enabled: false
+          api_execution_gnosis_app_gp_card_ga_volume_daily:
+            +enabled: false
+          fct_execution_gnosis_app_attribution_30d:
+            +enabled: false
+          fct_execution_gnosis_app_attribution_60d:
+            +enabled: false
+          fct_execution_gnosis_app_attribution_7d:
+            +enabled: false
+          fct_execution_gnosis_app_funnel_daily:
+            +enabled: false
+          fct_execution_gnosis_app_gp_card_ga_link_daily:
+            +enabled: false
+          fct_execution_gnosis_app_gp_card_ga_volume_daily:
+            +enabled: false
+          fct_execution_gnosis_app_journeys_30d:
+            +enabled: false
+          fct_execution_gnosis_app_journeys_60d:
+            +enabled: false
+          fct_execution_gnosis_app_journeys_7d:
+            +enabled: false
       gnosis_app_gt:
         # Ground-truth (envio_ga) rebuild. Set the model owner for the whole
         # tree so the semantic-registry model-owner check is satisfied. The raw
@@ -171,6 +225,11 @@ models:
         # this owner default rather than being clobbered.
         +meta:
           owner: analytics_team
+        intermediate:
+          # ARCHIVED 2026-12-14 with models/mixpanel_ga (see models: mixpanel_ga: above): the
+          # GA-linked card table reads the Mixpanel pay bridge.
+          int_execution_gnosis_app_gp_card_ga_link:
+            +enabled: false
       gpay:
         intermediate:
           # Bridge model — maps user_pseudonym to plaintext Safe / EOA
@@ -235,6 +294,10 @@ sources:
     crawlers_data:
       hopr_db:
         +enabled: false
+    # ARCHIVED 2026-12-14 with models/mixpanel_ga (see models: mixpanel_ga: above).
+    # Disables the mixpanel_ga source declared in models/mixpanel_ga/sources.yml.
+    mixpanel_ga:
+      +enabled: false
 
 seeds:
   gnosis_dbt:
@@ -533,6 +596,7 @@ seeds:
         event_kind: "LowCardinality(String)"
 
     mta_funnels:
+      +enabled: false # ARCHIVED 2026-12-14 with models/mixpanel_ga (see models: mixpanel_ga:)
       +engine: MergeTree()
       +order_by: [funnel_name]
       +column_types:
@@ -613,3 +677,12 @@ seeds:
         fork_date: "Date"
         fork_name: "String"
         sectors_affected: "String"
+
+    # ARCHIVED 2026-12-14 with models/mixpanel_ga (see models: mixpanel_ga:). Only the
+    # archived Mixpanel models read these three seeds.
+    card_eligible_countries:
+      +enabled: false
+    mixpanel_conversion_events:
+      +enabled: false
+    mixpanel_conversion_pages:
+      +enabled: false

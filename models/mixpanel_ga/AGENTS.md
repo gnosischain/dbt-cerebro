@@ -1,5 +1,24 @@
 # models/mixpanel_ga/ — scoped guide
 
+> **ARCHIVED 2026-12-14.** Every model in this tree, the `mixpanel_ga` source and the four
+> seeds only it reads are disabled in `dbt_project.yml`, together with the 18 models built on
+> it under `models/execution/gnosis_app/` and `models/execution/gnosis_app_gt/` (campaign
+> attribution, journeys, funnel and GA-linked cards). The Mixpanel data ends on 2026-11-30
+> and its ingestion is suspended. dbt does not drop disabled models, so the tables stay in
+> the warehouse as they were at the last run.
+>
+> Keep these files. A disabled model keeps its tags and meta in the manifest's `disabled`
+> section, and that is where the MCP finds the internal-only tables to keep them off raw
+> SQL (`tests/test_mixpanel_privacy.py` checks both sections). Delete a model file only in
+> the same change that drops its table.
+>
+> To revive: resume the ingestion and let it backfill from 2026-12-01 first. Then revert the
+> commit that added this note; it also restores `semantic/authoring/mixpanel_ga/`, the
+> allowlist entries and the `mixpanel_ga` doc-coverage floor. A stop longer than the
+> incremental runner's slice limit gets the first run REFUSED, so catch up the heavy models
+> with `scripts/full_refresh/refresh.py` (root AGENTS.md, "Refresh levers"). The rest of
+> this guide describes the tree as it was and applies again after that.
+
 Mixpanel product-analytics data for the Gnosis App. PRIVACY IS THE DESIGN
 CONSTRAINT of this directory. Read with root AGENTS.md.
 

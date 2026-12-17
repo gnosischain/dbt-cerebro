@@ -8,7 +8,10 @@ conditions on the dbt manifest:
   3. UNLESS `meta.api.exclude_from_api == True` overrides it.
 
 mixpanel_ga contains user-behavior data and must remain internal. This
-test enforces, for every model whose file path is under `models/mixpanel_ga/`:
+test enforces, for every model whose file path is under `models/mixpanel_ga/`,
+enabled or disabled (the tree was archived on 2026-12-14: its models are disabled
+but keep their tables, and the MCP reads their privacy config from the manifest's
+`disabled` section):
 
   - No tag starting with `api:` is present (no accidental opt-in), AND
   - `meta.api.exclude_from_api` resolves to True (defense-in-depth).
@@ -56,10 +59,19 @@ def _load_manifest():
         return json.load(fh)
 
 
-def _mixpanel_model_nodes(manifest):
+def _model_nodes(manifest):
+    """Every model, enabled (`nodes`) or disabled (`disabled`, a list per id)."""
     for unique_id, node in manifest.get("nodes", {}).items():
-        if node.get("resource_type") != "model":
-            continue
+        if node.get("resource_type") == "model":
+            yield unique_id, node
+    for unique_id, versions in (manifest.get("disabled") or {}).items():
+        for node in versions:
+            if node.get("resource_type") == "model":
+                yield unique_id, node
+
+
+def _mixpanel_model_nodes(manifest):
+    for unique_id, node in _model_nodes(manifest):
         path = node.get("original_file_path", "")
         if path.startswith("models/mixpanel_ga/"):
             yield unique_id, node
@@ -107,9 +119,7 @@ def test_mixpanel_models_present_in_manifest():
 
 
 def _named_nodes(manifest, names):
-    for unique_id, node in manifest.get("nodes", {}).items():
-        if node.get("resource_type") != "model":
-            continue
+    for unique_id, node in _model_nodes(manifest):
         if node.get("name") in names:
             yield unique_id, node
 
