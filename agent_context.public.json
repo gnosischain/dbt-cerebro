@@ -1,10 +1,10 @@
 {
   "counts": {
     "explicit_contracts": 29,
-    "high_risk": 302,
-    "models": 1169
+    "high_risk": 286,
+    "models": 1152
   },
-  "inputs_fingerprint": "9ab352bbcd8e60b784004ad4f976e2246fa4474fd8be7bb4a23b0878ebedbe1e",
+  "inputs_fingerprint": "461949a773f2e3a4b27946cfca23fd8a4dc463016801ddfe3d77150da4b3411e",
   "lessons": {
     "adjustment-on-measured-series": {
       "body": "## Symptom\nA published series swings across the year more than its source does, moves the wrong\nway for some members (here: countries whose grid is dirtier in summer), and its annual\ntotal sits a few percent away from a total computed from the source alone.\n\n## Root cause\nA factor table built for an input that hides an effect (an annual average) was applied\nto an input that already measures it. Ember computes each monthly intensity from that\nmonth's generation mix, so the month's season is already in the value; multiplying by\na seasonal factor counts it twice. Hand-set factor tables also rarely average 1 over a\ncycle, so they bias totals as well as shapes.\n\n## Forbidden action\nDon't multiply a measured series by a hand-set adjustment table unless the input is\ncoarser than the effect, and the factors are calibrated against the same source and\naverage 1 over the cycle. Don't add an \"adjustment\" before measuring the input's own\nvariation for the effect you are adjusting for.\n\n## Detection\nFor each member, compare the source's own profile (season mean / annual mean) with\nthe factor applied to it, and check that the factors average 1 over a full cycle. A\npublished series whose ratio to the source value is not 1 on average is biased.\n\n## Safe remediation\nUse the source value as published. Drop the adjustment column together with every\nsemantic measure and metric on it (`grep -rn <column> semantic/` first): the registry\ngate does not check measure expressions, so dropping the column alone stays green in\nCI and breaks the metric at query time (lesson semantic-retirement-gate). An API\ncolumn needs the same care: keep it at a neutral value until its consumers move.\n\n## Ground truth\nThe vendor's published value: for Ember, `Emissions intensity (gCO2e/kWh)` on\n`Electricity source = 'Total generation'` for the area and month.\n\n## Enforcement\nNone. `carbon_intensity_mean` equals `base_carbon_intensity` after the fix; no test\npins it, so that a future multi-source ensemble stays possible.",
@@ -12701,183 +12701,6 @@
       ],
       "unique_key": null
     },
-    "api_execution_gnosis_app_attribution_30d": {
-      "contract": {
-        "hazards": [],
-        "profiles": [
-          "api_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "semantic-retirement-gate",
-            "text": "The api:/granularity:/tier tag contract and typed column schema are CI-enforced. Renaming/retiring requires updating semantic/authoring and grepping the metrics-dashboard repo's SQL by FROM/JOIN."
-          }
-        ],
-        "validation": [
-          "make check-fast",
-          "python scripts/checks/check_api_tags.py",
-          "python scripts/semantic/build_registry.py --target-dir target --validate --max-warnings 0"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 0,
-      "downstream_api_models": [],
-      "downstream_direct_count": 0,
-      "downstream_transitive_count": 0,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "view",
-      "name": "api_execution_gnosis_app_attribution_30d",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/api_execution_gnosis_app_attribution_30d.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "api:gnosis_app_attribution",
-        "execution",
-        "gnosis_app",
-        "granularity:rolling_180d",
-        "mta",
-        "production",
-        "tier1",
-        "window:30d"
-      ],
-      "unique_key": null
-    },
-    "api_execution_gnosis_app_attribution_60d": {
-      "contract": {
-        "hazards": [],
-        "profiles": [
-          "api_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "semantic-retirement-gate",
-            "text": "The api:/granularity:/tier tag contract and typed column schema are CI-enforced. Renaming/retiring requires updating semantic/authoring and grepping the metrics-dashboard repo's SQL by FROM/JOIN."
-          }
-        ],
-        "validation": [
-          "make check-fast",
-          "python scripts/checks/check_api_tags.py",
-          "python scripts/semantic/build_registry.py --target-dir target --validate --max-warnings 0"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 0,
-      "downstream_api_models": [],
-      "downstream_direct_count": 0,
-      "downstream_transitive_count": 0,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "view",
-      "name": "api_execution_gnosis_app_attribution_60d",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/api_execution_gnosis_app_attribution_60d.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "api:gnosis_app_attribution",
-        "execution",
-        "gnosis_app",
-        "granularity:rolling_180d",
-        "mta",
-        "production",
-        "tier1",
-        "window:60d"
-      ],
-      "unique_key": null
-    },
-    "api_execution_gnosis_app_attribution_7d": {
-      "contract": {
-        "hazards": [],
-        "profiles": [
-          "api_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "semantic-retirement-gate",
-            "text": "The api:/granularity:/tier tag contract and typed column schema are CI-enforced. Renaming/retiring requires updating semantic/authoring and grepping the metrics-dashboard repo's SQL by FROM/JOIN."
-          }
-        ],
-        "validation": [
-          "make check-fast",
-          "python scripts/checks/check_api_tags.py",
-          "python scripts/semantic/build_registry.py --target-dir target --validate --max-warnings 0"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 0,
-      "downstream_api_models": [],
-      "downstream_direct_count": 0,
-      "downstream_transitive_count": 0,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "view",
-      "name": "api_execution_gnosis_app_attribution_7d",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/api_execution_gnosis_app_attribution_7d.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "api:gnosis_app_attribution",
-        "execution",
-        "gnosis_app",
-        "granularity:rolling_180d",
-        "mta",
-        "production",
-        "tier1",
-        "window:7d"
-      ],
-      "unique_key": null
-    },
     "api_execution_gnosis_app_churn_monthly": {
       "contract": {
         "hazards": [],
@@ -12992,176 +12815,6 @@
         "granularity:weekly",
         "production",
         "tier1"
-      ],
-      "unique_key": null
-    },
-    "api_execution_gnosis_app_funnel_summary": {
-      "contract": {
-        "hazards": [],
-        "profiles": [
-          "api_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "semantic-retirement-gate",
-            "text": "The api:/granularity:/tier tag contract and typed column schema are CI-enforced. Renaming/retiring requires updating semantic/authoring and grepping the metrics-dashboard repo's SQL by FROM/JOIN."
-          }
-        ],
-        "validation": [
-          "make check-fast",
-          "python scripts/checks/check_api_tags.py",
-          "python scripts/semantic/build_registry.py --target-dir target --validate --max-warnings 0"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 0,
-      "downstream_api_models": [],
-      "downstream_direct_count": 0,
-      "downstream_transitive_count": 0,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "view",
-      "name": "api_execution_gnosis_app_funnel_summary",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/api_execution_gnosis_app_funnel_summary.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "api:gnosis_app_funnel_summary",
-        "execution",
-        "gnosis_app",
-        "granularity:latest",
-        "mta",
-        "production",
-        "tier1"
-      ],
-      "unique_key": null
-    },
-    "api_execution_gnosis_app_gp_card_ga_link_daily": {
-      "contract": {
-        "hazards": [],
-        "profiles": [
-          "api_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "semantic-retirement-gate",
-            "text": "The api:/granularity:/tier tag contract and typed column schema are CI-enforced. Renaming/retiring requires updating semantic/authoring and grepping the metrics-dashboard repo's SQL by FROM/JOIN."
-          }
-        ],
-        "validation": [
-          "make check-fast",
-          "python scripts/checks/check_api_tags.py",
-          "python scripts/semantic/build_registry.py --target-dir target --validate --max-warnings 0"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 0,
-      "downstream_api_models": [],
-      "downstream_direct_count": 0,
-      "downstream_transitive_count": 0,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "view",
-      "name": "api_execution_gnosis_app_gp_card_ga_link_daily",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/api_execution_gnosis_app_gp_card_ga_link_daily.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "gpay",
-        "granularity:daily",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "api_execution_gnosis_app_gp_card_ga_volume_daily": {
-      "contract": {
-        "hazards": [],
-        "profiles": [
-          "api_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "semantic-retirement-gate",
-            "text": "The api:/granularity:/tier tag contract and typed column schema are CI-enforced. Renaming/retiring requires updating semantic/authoring and grepping the metrics-dashboard repo's SQL by FROM/JOIN."
-          }
-        ],
-        "validation": [
-          "make check-fast",
-          "python scripts/checks/check_api_tags.py",
-          "python scripts/semantic/build_registry.py --target-dir target --validate --max-warnings 0"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 0,
-      "downstream_api_models": [],
-      "downstream_direct_count": 0,
-      "downstream_transitive_count": 0,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "view",
-      "name": "api_execution_gnosis_app_gp_card_ga_volume_daily",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/api_execution_gnosis_app_gp_card_ga_volume_daily.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "gpay",
-        "granularity:daily",
-        "production"
       ],
       "unique_key": null
     },
@@ -33931,7 +33584,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -33955,7 +33608,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 6,
-      "downstream_transitive_count": 495,
+      "downstream_transitive_count": 460,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -34335,7 +33988,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -34359,7 +34012,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 8,
-      "downstream_transitive_count": 493,
+      "downstream_transitive_count": 458,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -35144,7 +34797,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -35168,7 +34821,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 4,
-      "downstream_transitive_count": 489,
+      "downstream_transitive_count": 454,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -37385,7 +37038,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -37409,7 +37062,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 497,
+      "downstream_transitive_count": 462,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -37666,7 +37319,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -37690,7 +37343,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 11,
-      "downstream_transitive_count": 500,
+      "downstream_transitive_count": 465,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -38086,7 +37739,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -38110,7 +37763,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 497,
+      "downstream_transitive_count": 462,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -38371,7 +38024,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -38395,7 +38048,7 @@
         "api_execution_circles_v2_pools_daily"
       ],
       "downstream_direct_count": 9,
-      "downstream_transitive_count": 501,
+      "downstream_transitive_count": 466,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -39093,7 +38746,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -39117,7 +38770,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -39244,7 +38897,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -39268,7 +38921,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -39395,7 +39048,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -39419,7 +39072,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -39546,7 +39199,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -39570,7 +39223,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -39697,7 +39350,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -39721,7 +39374,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -39848,7 +39501,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -39872,7 +39525,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -39999,7 +39652,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -40023,7 +39676,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -40150,7 +39803,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -40174,7 +39827,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -40301,7 +39954,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -40325,7 +39978,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -40473,7 +40126,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -40497,7 +40150,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": true,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -40592,7 +40245,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 106,
+      "downstream_api_count": 92,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -40616,7 +40269,7 @@
         "api_execution_gnosis_app_activity_by_action_monthly"
       ],
       "downstream_direct_count": 7,
-      "downstream_transitive_count": 228,
+      "downstream_transitive_count": 191,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -41392,7 +41045,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 106,
+      "downstream_api_count": 92,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -41416,7 +41069,7 @@
         "api_execution_gnosis_app_activity_by_action_monthly"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 229,
+      "downstream_transitive_count": 192,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -42195,7 +41848,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 106,
+      "downstream_api_count": 92,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -42219,7 +41872,7 @@
         "api_execution_gnosis_app_activity_by_action_monthly"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 229,
+      "downstream_transitive_count": 192,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -42606,7 +42259,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 110,
+      "downstream_api_count": 96,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -42630,7 +42283,7 @@
         "api_execution_gnosis_app_active_users_incl_gpay_daily"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 236,
+      "downstream_transitive_count": 199,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -42887,7 +42540,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 163,
+      "downstream_api_count": 149,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -42911,7 +42564,7 @@
         "api_execution_circles_v2_group_mints_daily"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 328,
+      "downstream_transitive_count": 291,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -43168,7 +42821,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 45,
+      "downstream_api_count": 38,
       "downstream_api_models": [
         "api_execution_gnosis_app_active_users_incl_gpay_daily",
         "api_execution_gnosis_app_active_users_incl_gpay_monthly",
@@ -43176,12 +42829,8 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
         "api_execution_gnosis_app_kpi_churn_rate_latest",
         "api_execution_gnosis_app_kpi_dau_latest",
         "api_execution_gnosis_app_kpi_mau_latest",
@@ -43189,10 +42838,14 @@
         "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest",
         "api_execution_gnosis_app_kpi_retention_pct_latest",
         "api_execution_gnosis_app_kpi_token_offer_claimers_7d",
-        "api_execution_gnosis_app_kpi_token_offer_claims_7d"
+        "api_execution_gnosis_app_kpi_token_offer_claims_7d",
+        "api_execution_gnosis_app_kpi_token_offer_volume_7d",
+        "api_execution_gnosis_app_kpi_wau_latest",
+        "api_execution_gnosis_app_kpi_weekly_active_users_latest",
+        "api_execution_gnosis_app_kpi_weekly_economically_active_users_latest"
       ],
       "downstream_direct_count": 3,
-      "downstream_transitive_count": 93,
+      "downstream_transitive_count": 74,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -43449,7 +43102,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 106,
+      "downstream_api_count": 92,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -43473,7 +43126,7 @@
         "api_execution_gnosis_app_activity_by_action_monthly"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 229,
+      "downstream_transitive_count": 192,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -44250,7 +43903,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 192,
+      "downstream_api_count": 178,
       "downstream_api_models": [
         "api_execution_account_counterparty_graph",
         "api_execution_account_linked_entities_latest",
@@ -44274,7 +43927,7 @@
         "api_execution_circles_v2_avatar_trust_relations"
       ],
       "downstream_direct_count": 8,
-      "downstream_transitive_count": 367,
+      "downstream_transitive_count": 330,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -45053,7 +44706,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 128,
+      "downstream_api_count": 114,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -45077,7 +44730,7 @@
         "api_execution_circles_v2_group_size_daily"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 254,
+      "downstream_transitive_count": 217,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -45724,7 +45377,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 105,
+      "downstream_api_count": 91,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -45748,7 +45401,7 @@
         "api_execution_gnosis_app_activity_by_action_monthly"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 215,
+      "downstream_transitive_count": 178,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -45875,7 +45528,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 43,
+      "downstream_api_count": 36,
       "downstream_api_models": [
         "api_execution_gnosis_app_active_users_incl_gpay_daily",
         "api_execution_gnosis_app_active_users_incl_gpay_monthly",
@@ -45883,12 +45536,8 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
         "api_execution_gnosis_app_kpi_churn_rate_latest",
         "api_execution_gnosis_app_kpi_dau_latest",
         "api_execution_gnosis_app_kpi_marketplace_buys_7d",
@@ -45896,10 +45545,14 @@
         "api_execution_gnosis_app_kpi_marketplace_payers_7d",
         "api_execution_gnosis_app_kpi_mau_latest",
         "api_execution_gnosis_app_kpi_new_users_7d",
-        "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest"
+        "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest",
+        "api_execution_gnosis_app_kpi_retention_pct_latest",
+        "api_execution_gnosis_app_kpi_wau_latest",
+        "api_execution_gnosis_app_kpi_weekly_active_users_latest",
+        "api_execution_gnosis_app_kpi_weekly_economically_active_users_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 87,
+      "downstream_transitive_count": 68,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -46026,7 +45679,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 106,
+      "downstream_api_count": 92,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -46050,7 +45703,7 @@
         "api_execution_gnosis_app_activity_by_action_monthly"
       ],
       "downstream_direct_count": 4,
-      "downstream_transitive_count": 231,
+      "downstream_transitive_count": 194,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -47000,7 +46653,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 64,
+      "downstream_api_count": 48,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -47011,20 +46664,20 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
         "api_execution_gnosis_app_gpay_topups_cohort_monthly",
-        "api_execution_gnosis_app_gpay_topups_monthly"
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_gpay_wallets_daily",
+        "api_execution_gnosis_app_kpi_churn_rate_latest",
+        "api_execution_gnosis_app_kpi_dau_latest",
+        "api_execution_gnosis_app_kpi_gp_wallets_imported"
       ],
       "downstream_direct_count": 4,
-      "downstream_transitive_count": 151,
+      "downstream_transitive_count": 112,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -47150,7 +46803,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -47174,7 +46827,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 485,
+      "downstream_transitive_count": 450,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -47219,7 +46872,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 200,
+      "downstream_api_count": 184,
       "downstream_api_models": [
         "api_execution_account_counterparty_graph",
         "api_execution_account_linked_entities_latest",
@@ -47235,15 +46888,15 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary"
+        "api_execution_gnosis_app_gpay_topups_by_token_daily",
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly"
       ],
       "downstream_direct_count": 8,
-      "downstream_transitive_count": 393,
+      "downstream_transitive_count": 351,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -47369,7 +47022,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -47393,7 +47046,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 489,
+      "downstream_transitive_count": 454,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -48083,7 +47736,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 183,
+      "downstream_api_count": 167,
       "downstream_api_models": [
         "api_execution_account_counterparty_graph",
         "api_execution_account_linked_entities_latest",
@@ -48100,14 +47753,14 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
-        "api_execution_gnosis_app_circles_ecosystem_weekly_active_users"
+        "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
+        "api_execution_gnosis_app_gpay_topups_by_token_daily",
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 340,
+      "downstream_transitive_count": 301,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -48199,7 +47852,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -48223,7 +47876,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 5,
-      "downstream_transitive_count": 492,
+      "downstream_transitive_count": 457,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -52393,156 +52046,6 @@
       ],
       "unique_key": null
     },
-    "fct_execution_gnosis_app_attribution_30d": {
-      "contract": {
-        "hazards": [],
-        "profiles": [],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_attribution_30d"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 1,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "table",
-      "name": "fct_execution_gnosis_app_attribution_30d",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/fct_execution_gnosis_app_attribution_30d.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "mart",
-        "mta",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "fct_execution_gnosis_app_attribution_60d": {
-      "contract": {
-        "hazards": [],
-        "profiles": [],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_attribution_60d"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 1,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "table",
-      "name": "fct_execution_gnosis_app_attribution_60d",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/fct_execution_gnosis_app_attribution_60d.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "mart",
-        "mta",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "fct_execution_gnosis_app_attribution_7d": {
-      "contract": {
-        "hazards": [],
-        "profiles": [],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_attribution_7d"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 1,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "table",
-      "name": "fct_execution_gnosis_app_attribution_7d",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/fct_execution_gnosis_app_attribution_7d.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "mart",
-        "mta",
-        "production"
-      ],
-      "unique_key": null
-    },
     "fct_execution_gnosis_app_churn_monthly": {
       "contract": {
         "hazards": [],
@@ -52589,184 +52092,6 @@
         "churn",
         "execution",
         "gnosis_app",
-        "mart",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "fct_execution_gnosis_app_funnel_daily": {
-      "contract": {
-        "hazards": [
-          {
-            "id": "never-seeded-incremental",
-            "status": "remediated",
-            "title": "An incremental model created before its input existed stays empty forever"
-          },
-          {
-            "id": "ch-overcommit-victim",
-            "status": "remediated",
-            "title": "Code 241 with a \"(total)\" server-wide limit means your query is the victim, not the culprit"
-          },
-          {
-            "id": "staged-insert-overwrite-wipe",
-            "status": "enforced",
-            "title": "Staged/batched refreshes against insert_overwrite models wipe months via REPLACE PARTITION"
-          },
-          {
-            "id": "ch-partition-cap",
-            "status": "remediated",
-            "title": ">100 partitions per INSERT fails (252) and Cloud blocks raising the cap (452)"
-          }
-        ],
-        "profiles": [
-          "incremental_models",
-          "insert_overwrite_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "never-seeded-incremental",
-            "text": "After first build, verify the table is non-empty: a green daily run on an empty incremental stays empty forever (bootstrap can't reach history)."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_funnel_summary"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 1,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": true,
-      "incremental_strategy": "insert_overwrite",
-      "materialized": "incremental",
-      "name": "fct_execution_gnosis_app_funnel_daily",
-      "owner": "analytics_team",
-      "partition_by": "toStartOfMonth(date)",
-      "path": "models/execution/gnosis_app/marts/fct_execution_gnosis_app_funnel_daily.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "mart",
-        "mta",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "fct_execution_gnosis_app_gp_card_ga_link_daily": {
-      "contract": {
-        "hazards": [],
-        "profiles": [],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_gp_card_ga_link_daily"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 1,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "table",
-      "name": "fct_execution_gnosis_app_gp_card_ga_link_daily",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/fct_execution_gnosis_app_gp_card_ga_link_daily.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "gpay",
-        "mart",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "fct_execution_gnosis_app_gp_card_ga_volume_daily": {
-      "contract": {
-        "hazards": [],
-        "profiles": [],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_gp_card_ga_volume_daily"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 1,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": false,
-      "incremental_strategy": null,
-      "materialized": "table",
-      "name": "fct_execution_gnosis_app_gp_card_ga_volume_daily",
-      "owner": "analytics_team",
-      "partition_by": null,
-      "path": "models/execution/gnosis_app/marts/fct_execution_gnosis_app_gp_card_ga_volume_daily.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "gpay",
         "mart",
         "production"
       ],
@@ -53662,240 +52987,6 @@
         "execution",
         "gnosis_app_gt",
         "mart",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "fct_execution_gnosis_app_journeys_30d": {
-      "contract": {
-        "hazards": [
-          {
-            "id": "never-seeded-incremental",
-            "status": "remediated",
-            "title": "An incremental model created before its input existed stays empty forever"
-          },
-          {
-            "id": "ch-overcommit-victim",
-            "status": "remediated",
-            "title": "Code 241 with a \"(total)\" server-wide limit means your query is the victim, not the culprit"
-          },
-          {
-            "id": "staged-insert-overwrite-wipe",
-            "status": "enforced",
-            "title": "Staged/batched refreshes against insert_overwrite models wipe months via REPLACE PARTITION"
-          },
-          {
-            "id": "ch-partition-cap",
-            "status": "remediated",
-            "title": ">100 partitions per INSERT fails (252) and Cloud blocks raising the cap (452)"
-          }
-        ],
-        "profiles": [
-          "incremental_models",
-          "insert_overwrite_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "never-seeded-incremental",
-            "text": "After first build, verify the table is non-empty: a green daily run on an empty incremental stays empty forever (bootstrap can't reach history)."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_attribution_30d"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 2,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": true,
-      "incremental_strategy": "insert_overwrite",
-      "materialized": "incremental",
-      "name": "fct_execution_gnosis_app_journeys_30d",
-      "owner": "analytics_team",
-      "partition_by": "toStartOfMonth(conversion_date)",
-      "path": "models/execution/gnosis_app/marts/fct_execution_gnosis_app_journeys_30d.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "mart",
-        "mta",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "fct_execution_gnosis_app_journeys_60d": {
-      "contract": {
-        "hazards": [
-          {
-            "id": "never-seeded-incremental",
-            "status": "remediated",
-            "title": "An incremental model created before its input existed stays empty forever"
-          },
-          {
-            "id": "ch-overcommit-victim",
-            "status": "remediated",
-            "title": "Code 241 with a \"(total)\" server-wide limit means your query is the victim, not the culprit"
-          },
-          {
-            "id": "staged-insert-overwrite-wipe",
-            "status": "enforced",
-            "title": "Staged/batched refreshes against insert_overwrite models wipe months via REPLACE PARTITION"
-          },
-          {
-            "id": "ch-partition-cap",
-            "status": "remediated",
-            "title": ">100 partitions per INSERT fails (252) and Cloud blocks raising the cap (452)"
-          }
-        ],
-        "profiles": [
-          "incremental_models",
-          "insert_overwrite_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "never-seeded-incremental",
-            "text": "After first build, verify the table is non-empty: a green daily run on an empty incremental stays empty forever (bootstrap can't reach history)."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_attribution_60d"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 2,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": true,
-      "incremental_strategy": "insert_overwrite",
-      "materialized": "incremental",
-      "name": "fct_execution_gnosis_app_journeys_60d",
-      "owner": "analytics_team",
-      "partition_by": "toStartOfMonth(conversion_date)",
-      "path": "models/execution/gnosis_app/marts/fct_execution_gnosis_app_journeys_60d.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "mart",
-        "mta",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "fct_execution_gnosis_app_journeys_7d": {
-      "contract": {
-        "hazards": [
-          {
-            "id": "never-seeded-incremental",
-            "status": "remediated",
-            "title": "An incremental model created before its input existed stays empty forever"
-          },
-          {
-            "id": "ch-overcommit-victim",
-            "status": "remediated",
-            "title": "Code 241 with a \"(total)\" server-wide limit means your query is the victim, not the culprit"
-          },
-          {
-            "id": "staged-insert-overwrite-wipe",
-            "status": "enforced",
-            "title": "Staged/batched refreshes against insert_overwrite models wipe months via REPLACE PARTITION"
-          },
-          {
-            "id": "ch-partition-cap",
-            "status": "remediated",
-            "title": ">100 partitions per INSERT fails (252) and Cloud blocks raising the cap (452)"
-          }
-        ],
-        "profiles": [
-          "incremental_models",
-          "insert_overwrite_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "never-seeded-incremental",
-            "text": "After first build, verify the table is non-empty: a green daily run on an empty incremental stays empty forever (bootstrap can't reach history)."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_attribution_7d"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 2,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": true,
-      "incremental_strategy": "insert_overwrite",
-      "materialized": "incremental",
-      "name": "fct_execution_gnosis_app_journeys_7d",
-      "owner": "analytics_team",
-      "partition_by": "toStartOfMonth(conversion_date)",
-      "path": "models/execution/gnosis_app/marts/fct_execution_gnosis_app_journeys_7d.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "mart",
-        "mta",
         "production"
       ],
       "unique_key": null
@@ -55355,13 +54446,12 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 2,
+      "downstream_api_count": 1,
       "downstream_api_models": [
-        "api_execution_gpay_funded_addresses_daily",
-        "api_mixpanel_ga_gpay_crossdomain_daily"
+        "api_execution_gpay_funded_addresses_daily"
       ],
-      "downstream_direct_count": 2,
-      "downstream_transitive_count": 3,
+      "downstream_direct_count": 1,
+      "downstream_transitive_count": 1,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -57608,7 +56698,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -57632,7 +56722,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 485,
+      "downstream_transitive_count": 450,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -66069,7 +65159,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 43,
+      "downstream_api_count": 40,
       "downstream_api_models": [
         "api_execution_account_profile_latest",
         "api_execution_account_search_index",
@@ -66093,7 +65183,7 @@
         "api_execution_circles_v2_group_size_distribution"
       ],
       "downstream_direct_count": 30,
-      "downstream_transitive_count": 74,
+      "downstream_transitive_count": 68,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -67483,7 +66573,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 153,
+      "downstream_api_count": 139,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -67507,7 +66597,7 @@
         "api_execution_circles_v2_kpi_active_minters_latest"
       ],
       "downstream_direct_count": 3,
-      "downstream_transitive_count": 302,
+      "downstream_transitive_count": 265,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -67600,7 +66690,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 128,
+      "downstream_api_count": 114,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -67624,7 +66714,7 @@
         "api_execution_circles_v2_group_size_daily"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 252,
+      "downstream_transitive_count": 215,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -67696,17 +66786,14 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 6,
+      "downstream_api_count": 3,
       "downstream_api_models": [
         "api_execution_circles_v2_economically_active_avatars_weekly",
         "api_execution_gnosis_app_kpi_weekly_economically_active_users_latest",
-        "api_execution_gnosis_app_weekly_economically_active_users",
-        "api_mixpanel_ga_campaign_funnel_weekly",
-        "api_mixpanel_ga_gnosis_app_acquisition_weekly",
-        "api_mixpanel_ga_growth_campaign_weekly"
+        "api_execution_gnosis_app_weekly_economically_active_users"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 14,
+      "downstream_transitive_count": 8,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -67858,7 +66945,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 106,
+      "downstream_api_count": 92,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -67882,7 +66969,7 @@
         "api_execution_gnosis_app_activity_by_action_monthly"
       ],
       "downstream_direct_count": 9,
-      "downstream_transitive_count": 220,
+      "downstream_transitive_count": 183,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -68185,14 +67272,10 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 3,
-      "downstream_api_models": [
-        "api_mixpanel_ga_campaign_funnel_weekly",
-        "api_mixpanel_ga_gnosis_app_acquisition_weekly",
-        "api_mixpanel_ga_growth_campaign_weekly"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 6,
+      "downstream_api_count": 0,
+      "downstream_api_models": [],
+      "downstream_direct_count": 0,
+      "downstream_transitive_count": 0,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -69030,7 +68113,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 89,
+      "downstream_api_count": 82,
       "downstream_api_models": [
         "api_execution_circles_v2_crc20_prices_daily",
         "api_execution_circles_v2_pool_explorer_liquidity_events",
@@ -69044,17 +68127,17 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
-        "api_execution_gnosis_app_kpi_churn_rate_latest"
+        "api_execution_gnosis_app_kpi_churn_rate_latest",
+        "api_execution_gnosis_app_kpi_dau_latest",
+        "api_execution_gnosis_app_kpi_mau_latest",
+        "api_execution_gnosis_app_kpi_new_users_7d",
+        "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest"
       ],
       "downstream_direct_count": 5,
-      "downstream_transitive_count": 159,
+      "downstream_transitive_count": 140,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -69141,7 +68224,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 32,
+      "downstream_api_count": 29,
       "downstream_api_models": [
         "api_execution_circles_v2_avatar_balances_daily",
         "api_execution_circles_v2_avatar_balances_latest",
@@ -69165,7 +68248,7 @@
         "api_execution_circles_v2_kpi_total_supply_latest"
       ],
       "downstream_direct_count": 4,
-      "downstream_transitive_count": 61,
+      "downstream_transitive_count": 55,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -69252,7 +68335,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 116,
+      "downstream_api_count": 109,
       "downstream_api_models": [
         "api_execution_circles_v2_avatar_balances_daily",
         "api_execution_circles_v2_avatar_balances_latest",
@@ -69276,7 +68359,7 @@
         "api_execution_circles_v2_kpi_group_wrapped_pct_latest"
       ],
       "downstream_direct_count": 10,
-      "downstream_transitive_count": 214,
+      "downstream_transitive_count": 195,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -69463,7 +68546,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 66,
+      "downstream_api_count": 59,
       "downstream_api_models": [
         "api_execution_cow_batch_metrics_ts",
         "api_execution_cow_batch_routing_ts",
@@ -69487,7 +68570,7 @@
         "api_execution_gnosis_app_activity_by_action_weekly"
       ],
       "downstream_direct_count": 3,
-      "downstream_transitive_count": 118,
+      "downstream_transitive_count": 99,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -69532,7 +68615,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 94,
+      "downstream_api_count": 80,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -69544,19 +68627,19 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
-        "api_execution_gnosis_app_gpay_topups_cohort_monthly"
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_gpay_wallets_daily",
+        "api_execution_gnosis_app_gt_active_wallets",
+        "api_execution_gnosis_app_gt_user_reconciliation"
       ],
       "downstream_direct_count": 6,
-      "downstream_transitive_count": 200,
+      "downstream_transitive_count": 163,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -69628,17 +68711,10 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 6,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
-        "api_mixpanel_ga_campaign_funnel_weekly",
-        "api_mixpanel_ga_gnosis_app_acquisition_weekly",
-        "api_mixpanel_ga_growth_campaign_weekly"
-      ],
-      "downstream_direct_count": 8,
-      "downstream_transitive_count": 16,
+      "downstream_api_count": 0,
+      "downstream_api_models": [],
+      "downstream_direct_count": 0,
+      "downstream_transitive_count": 0,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -69649,96 +68725,6 @@
       "owner": "analytics_team",
       "partition_by": "toStartOfMonth(conversion_date)",
       "path": "models/execution/gnosis_app/intermediate/int_execution_gnosis_app_conversions.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "mta",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "int_execution_gnosis_app_coverage_daily": {
-      "contract": {
-        "agents_md": [
-          "scripts/full_refresh/AGENTS.md"
-        ],
-        "hazards": [
-          {
-            "id": "never-seeded-incremental",
-            "status": "remediated",
-            "title": "An incremental model created before its input existed stays empty forever"
-          },
-          {
-            "id": "ch-overcommit-victim",
-            "status": "remediated",
-            "title": "Code 241 with a \"(total)\" server-wide limit means your query is the victim, not the culprit"
-          },
-          {
-            "id": "staged-insert-overwrite-wipe",
-            "status": "enforced",
-            "title": "Staged/batched refreshes against insert_overwrite models wipe months via REPLACE PARTITION"
-          },
-          {
-            "id": "ch-partition-cap",
-            "status": "remediated",
-            "title": ">100 partitions per INSERT fails (252) and Cloud blocks raising the cap (452)"
-          },
-          {
-            "id": "backfill-order-cumulative",
-            "status": "observed",
-            "title": "Backfill order matters \u2014 cumulative downstreams need history first"
-          },
-          {
-            "id": "late-start-mis-staging",
-            "status": "remediated",
-            "title": "Stage start_date later than real first activity silently truncates history"
-          }
-        ],
-        "profiles": [
-          "incremental_models",
-          "insert_overwrite_models",
-          "staged_full_refresh"
-        ],
-        "reprocess_runbook": "scripts/full_refresh/refresh.py (staged; batch 1 --full-refresh recreates)",
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "never-seeded-incremental",
-            "text": "After first build, verify the table is non-empty: a green daily run on an empty incremental stays empty forever (bootstrap can't reach history)."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 0,
-      "downstream_api_models": [],
-      "downstream_direct_count": 0,
-      "downstream_transitive_count": 0,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": true,
-      "high_risk": true,
-      "incremental_strategy": "insert_overwrite",
-      "materialized": "incremental",
-      "name": "int_execution_gnosis_app_coverage_daily",
-      "owner": "analytics_team",
-      "partition_by": "toStartOfMonth(conversion_date)",
-      "path": "models/execution/gnosis_app/intermediate/int_execution_gnosis_app_coverage_daily.sql",
       "reads_this": false,
       "strategy_expression": false,
       "strategy_scoped_append": null,
@@ -69800,15 +68786,10 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 4,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
-        "api_execution_gnosis_app_funnel_summary"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 13,
+      "downstream_api_count": 0,
+      "downstream_api_models": [],
+      "downstream_direct_count": 0,
+      "downstream_transitive_count": 0,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -69944,7 +68925,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 43,
+      "downstream_api_count": 36,
       "downstream_api_models": [
         "api_execution_gnosis_app_active_users_incl_gpay_daily",
         "api_execution_gnosis_app_active_users_incl_gpay_monthly",
@@ -69952,12 +68933,8 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
         "api_execution_gnosis_app_gpay_topups_cohort_monthly",
         "api_execution_gnosis_app_gpay_topups_monthly",
@@ -69965,10 +68942,14 @@
         "api_execution_gnosis_app_kpi_churn_rate_latest",
         "api_execution_gnosis_app_kpi_dau_latest",
         "api_execution_gnosis_app_kpi_mau_latest",
-        "api_execution_gnosis_app_kpi_new_users_7d"
+        "api_execution_gnosis_app_kpi_new_users_7d",
+        "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest",
+        "api_execution_gnosis_app_kpi_retention_pct_latest",
+        "api_execution_gnosis_app_kpi_topup_volume_7d",
+        "api_execution_gnosis_app_kpi_topups_7d"
       ],
-      "downstream_direct_count": 10,
-      "downstream_transitive_count": 86,
+      "downstream_direct_count": 7,
+      "downstream_transitive_count": 67,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -70151,7 +69132,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 59,
+      "downstream_api_count": 45,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -70162,20 +69143,20 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
         "api_execution_gnosis_app_gpay_topups_cohort_monthly",
-        "api_execution_gnosis_app_gpay_topups_monthly"
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_gpay_wallets_daily",
+        "api_execution_gnosis_app_kpi_churn_rate_latest",
+        "api_execution_gnosis_app_kpi_dau_latest",
+        "api_execution_gnosis_app_kpi_gp_wallets_imported"
       ],
-      "downstream_direct_count": 13,
-      "downstream_transitive_count": 121,
+      "downstream_direct_count": 11,
+      "downstream_transitive_count": 87,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -70273,7 +69254,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 43,
+      "downstream_api_count": 36,
       "downstream_api_models": [
         "api_execution_gnosis_app_active_users_incl_gpay_daily",
         "api_execution_gnosis_app_active_users_incl_gpay_monthly",
@@ -70281,12 +69262,8 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
         "api_execution_gnosis_app_kpi_churn_rate_latest",
         "api_execution_gnosis_app_kpi_dau_latest",
         "api_execution_gnosis_app_kpi_marketplace_buys_7d",
@@ -70294,10 +69271,14 @@
         "api_execution_gnosis_app_kpi_marketplace_payers_7d",
         "api_execution_gnosis_app_kpi_mau_latest",
         "api_execution_gnosis_app_kpi_new_users_7d",
-        "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest"
+        "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest",
+        "api_execution_gnosis_app_kpi_retention_pct_latest",
+        "api_execution_gnosis_app_kpi_wau_latest",
+        "api_execution_gnosis_app_kpi_weekly_active_users_latest",
+        "api_execution_gnosis_app_kpi_weekly_economically_active_users_latest"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 86,
+      "downstream_transitive_count": 67,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -70384,7 +69365,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 43,
+      "downstream_api_count": 36,
       "downstream_api_models": [
         "api_execution_gnosis_app_active_users_incl_gpay_daily",
         "api_execution_gnosis_app_active_users_incl_gpay_monthly",
@@ -70392,12 +69373,8 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
         "api_execution_gnosis_app_kpi_churn_rate_latest",
         "api_execution_gnosis_app_kpi_dau_latest",
         "api_execution_gnosis_app_kpi_marketplace_buys_7d",
@@ -70405,10 +69382,14 @@
         "api_execution_gnosis_app_kpi_marketplace_payers_7d",
         "api_execution_gnosis_app_kpi_mau_latest",
         "api_execution_gnosis_app_kpi_new_users_7d",
-        "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest"
+        "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest",
+        "api_execution_gnosis_app_kpi_retention_pct_latest",
+        "api_execution_gnosis_app_kpi_wau_latest",
+        "api_execution_gnosis_app_kpi_weekly_active_users_latest",
+        "api_execution_gnosis_app_kpi_weekly_economically_active_users_latest"
       ],
       "downstream_direct_count": 9,
-      "downstream_transitive_count": 85,
+      "downstream_transitive_count": 66,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -70691,7 +69672,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 52,
+      "downstream_api_count": 45,
       "downstream_api_models": [
         "api_execution_gnosis_app_active_users_incl_gpay_daily",
         "api_execution_gnosis_app_active_users_incl_gpay_monthly",
@@ -70699,12 +69680,8 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
         "api_execution_gnosis_app_kpi_churn_rate_latest",
         "api_execution_gnosis_app_kpi_dau_latest",
         "api_execution_gnosis_app_kpi_mau_latest",
@@ -70712,10 +69689,14 @@
         "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest",
         "api_execution_gnosis_app_kpi_retention_pct_latest",
         "api_execution_gnosis_app_kpi_swap_fees_7d",
-        "api_execution_gnosis_app_kpi_swap_volume_7d"
+        "api_execution_gnosis_app_kpi_swap_volume_7d",
+        "api_execution_gnosis_app_kpi_swaps_7d",
+        "api_execution_gnosis_app_kpi_wau_latest",
+        "api_execution_gnosis_app_kpi_weekly_active_users_latest",
+        "api_execution_gnosis_app_kpi_weekly_economically_active_users_latest"
       ],
       "downstream_direct_count": 11,
-      "downstream_transitive_count": 99,
+      "downstream_transitive_count": 80,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -70853,7 +69834,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 45,
+      "downstream_api_count": 38,
       "downstream_api_models": [
         "api_execution_gnosis_app_active_users_incl_gpay_daily",
         "api_execution_gnosis_app_active_users_incl_gpay_monthly",
@@ -70861,12 +69842,8 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
         "api_execution_gnosis_app_kpi_churn_rate_latest",
         "api_execution_gnosis_app_kpi_dau_latest",
         "api_execution_gnosis_app_kpi_mau_latest",
@@ -70874,10 +69851,14 @@
         "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest",
         "api_execution_gnosis_app_kpi_retention_pct_latest",
         "api_execution_gnosis_app_kpi_token_offer_claimers_7d",
-        "api_execution_gnosis_app_kpi_token_offer_claims_7d"
+        "api_execution_gnosis_app_kpi_token_offer_claims_7d",
+        "api_execution_gnosis_app_kpi_token_offer_volume_7d",
+        "api_execution_gnosis_app_kpi_wau_latest",
+        "api_execution_gnosis_app_kpi_weekly_active_users_latest",
+        "api_execution_gnosis_app_kpi_weekly_economically_active_users_latest"
       ],
       "downstream_direct_count": 11,
-      "downstream_transitive_count": 90,
+      "downstream_transitive_count": 71,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -70922,7 +69903,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 45,
+      "downstream_api_count": 38,
       "downstream_api_models": [
         "api_execution_gnosis_app_active_users_incl_gpay_daily",
         "api_execution_gnosis_app_active_users_incl_gpay_monthly",
@@ -70930,12 +69911,8 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
         "api_execution_gnosis_app_kpi_churn_rate_latest",
         "api_execution_gnosis_app_kpi_dau_latest",
         "api_execution_gnosis_app_kpi_mau_latest",
@@ -70943,10 +69920,14 @@
         "api_execution_gnosis_app_kpi_repeat_purchase_rate_latest",
         "api_execution_gnosis_app_kpi_retention_pct_latest",
         "api_execution_gnosis_app_kpi_token_offer_claimers_7d",
-        "api_execution_gnosis_app_kpi_token_offer_claims_7d"
+        "api_execution_gnosis_app_kpi_token_offer_claims_7d",
+        "api_execution_gnosis_app_kpi_token_offer_volume_7d",
+        "api_execution_gnosis_app_kpi_wau_latest",
+        "api_execution_gnosis_app_kpi_weekly_active_users_latest",
+        "api_execution_gnosis_app_kpi_weekly_economically_active_users_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 91,
+      "downstream_transitive_count": 72,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -71153,7 +70134,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 94,
+      "downstream_api_count": 80,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -71165,19 +70146,19 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
-        "api_execution_gnosis_app_gpay_topups_cohort_monthly"
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_gpay_wallets_daily",
+        "api_execution_gnosis_app_gt_active_wallets",
+        "api_execution_gnosis_app_gt_user_reconciliation"
       ],
-      "downstream_direct_count": 6,
-      "downstream_transitive_count": 197,
+      "downstream_direct_count": 5,
+      "downstream_transitive_count": 160,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -71194,86 +70175,6 @@
       "tags": [
         "execution",
         "gnosis_app",
-        "production"
-      ],
-      "unique_key": null
-    },
-    "int_execution_gnosis_app_user_events_unified": {
-      "contract": {
-        "hazards": [
-          {
-            "id": "never-seeded-incremental",
-            "status": "remediated",
-            "title": "An incremental model created before its input existed stays empty forever"
-          },
-          {
-            "id": "ch-overcommit-victim",
-            "status": "remediated",
-            "title": "Code 241 with a \"(total)\" server-wide limit means your query is the victim, not the culprit"
-          },
-          {
-            "id": "staged-insert-overwrite-wipe",
-            "status": "enforced",
-            "title": "Staged/batched refreshes against insert_overwrite models wipe months via REPLACE PARTITION"
-          },
-          {
-            "id": "ch-partition-cap",
-            "status": "remediated",
-            "title": ">100 partitions per INSERT fails (252) and Cloud blocks raising the cap (452)"
-          }
-        ],
-        "profiles": [
-          "incremental_models",
-          "insert_overwrite_models"
-        ],
-        "rules": [
-          {
-            "lesson": "wide-delete-insert-wipe",
-            "text": "Never a wide delete+insert \u2014 the background delete can complete after dbt reports failure and silently wipe the window; reprocess per slice/partition."
-          },
-          {
-            "lesson": "staged-insert-overwrite-wipe",
-            "text": "insert_overwrite REPLACEs whole partitions: partition grain must equal the overwrite grain; never combine with unique_key, slice vars, or staged batches."
-          },
-          {
-            "text": "Follow the required workflow in AGENTS.md; check docs/lessons/INDEX.md before diagnosing a data-quality symptom."
-          },
-          {
-            "lesson": "never-seeded-incremental",
-            "text": "After first build, verify the table is non-empty: a green daily run on an empty incremental stays empty forever (bootstrap can't reach history)."
-          }
-        ],
-        "validation": [
-          "make check-fast"
-        ]
-      },
-      "description_present": true,
-      "downstream_api_count": 4,
-      "downstream_api_models": [
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
-        "api_execution_gnosis_app_funnel_summary"
-      ],
-      "downstream_direct_count": 5,
-      "downstream_transitive_count": 12,
-      "explicit_contract": false,
-      "full_refresh_stages": null,
-      "has_meta_full_refresh": false,
-      "high_risk": true,
-      "incremental_strategy": "insert_overwrite",
-      "materialized": "incremental",
-      "name": "int_execution_gnosis_app_user_events_unified",
-      "owner": "analytics_team",
-      "partition_by": "toStartOfMonth(event_date)",
-      "path": "models/execution/gnosis_app/intermediate/int_execution_gnosis_app_user_events_unified.sql",
-      "reads_this": false,
-      "strategy_expression": false,
-      "strategy_scoped_append": null,
-      "tags": [
-        "execution",
-        "gnosis_app",
-        "mta",
         "production"
       ],
       "unique_key": null
@@ -71349,7 +70250,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 94,
+      "downstream_api_count": 80,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -71361,19 +70262,19 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
-        "api_execution_gnosis_app_gpay_topups_cohort_monthly"
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_gpay_wallets_daily",
+        "api_execution_gnosis_app_gt_active_wallets",
+        "api_execution_gnosis_app_gt_user_reconciliation"
       ],
       "downstream_direct_count": 15,
-      "downstream_transitive_count": 196,
+      "downstream_transitive_count": 159,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -71660,7 +70561,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 112,
+      "downstream_api_count": 97,
       "downstream_api_models": [
         "api_execution_account_counterparty_graph",
         "api_execution_account_profile_latest",
@@ -71673,18 +70574,18 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
-        "api_execution_gnosis_app_gpay_topups_cohort_monthly"
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_kpi_churn_rate_latest",
+        "api_execution_gnosis_app_kpi_dau_latest"
       ],
-      "downstream_direct_count": 13,
-      "downstream_transitive_count": 198,
+      "downstream_direct_count": 12,
+      "downstream_transitive_count": 163,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -71757,7 +70658,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 56,
+      "downstream_api_count": 55,
       "downstream_api_models": [
         "api_execution_account_profile_latest",
         "api_execution_account_search_index",
@@ -71781,7 +70682,7 @@
         "api_execution_gpay_cashback_weekly"
       ],
       "downstream_direct_count": 35,
-      "downstream_transitive_count": 76,
+      "downstream_transitive_count": 74,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -71825,12 +70726,10 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_mixpanel_ga_gpay_crossdomain_daily"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 3,
+      "downstream_api_count": 0,
+      "downstream_api_models": [],
+      "downstream_direct_count": 0,
+      "downstream_transitive_count": 0,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -72061,21 +70960,14 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 10,
+      "downstream_api_count": 3,
       "downstream_api_models": [
         "api_execution_gpay_attribution_30d",
         "api_execution_gpay_attribution_60d",
-        "api_execution_gpay_attribution_7d",
-        "api_mixpanel_ga_campaign_composition",
-        "api_mixpanel_ga_campaign_funnel_weekly",
-        "api_mixpanel_ga_gpay_acquisition_weekly",
-        "api_mixpanel_ga_gpay_campaign_metrics_weekly",
-        "api_mixpanel_ga_gpay_campaign_retention_weekly",
-        "api_mixpanel_ga_gpay_card_spend_totals_weekly",
-        "api_mixpanel_ga_gpay_funded_totals_weekly"
+        "api_execution_gpay_attribution_7d"
       ],
-      "downstream_direct_count": 9,
-      "downstream_transitive_count": 24,
+      "downstream_direct_count": 7,
+      "downstream_transitive_count": 10,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -72252,12 +71144,10 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_mixpanel_ga_gpay_crossdomain_daily"
-      ],
-      "downstream_direct_count": 2,
-      "downstream_transitive_count": 3,
+      "downstream_api_count": 0,
+      "downstream_api_models": [],
+      "downstream_direct_count": 0,
+      "downstream_transitive_count": 0,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -72337,12 +71227,10 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_mixpanel_ga_gpay_crossdomain_daily"
-      ],
+      "downstream_api_count": 0,
+      "downstream_api_models": [],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 4,
+      "downstream_transitive_count": 1,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -72490,22 +71378,14 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 11,
+      "downstream_api_count": 3,
       "downstream_api_models": [
         "api_execution_gpay_attribution_30d",
         "api_execution_gpay_attribution_60d",
-        "api_execution_gpay_attribution_7d",
-        "api_mixpanel_ga_campaign_composition",
-        "api_mixpanel_ga_campaign_funnel_weekly",
-        "api_mixpanel_ga_gpay_acquisition_weekly",
-        "api_mixpanel_ga_gpay_campaign_metrics_weekly",
-        "api_mixpanel_ga_gpay_campaign_retention_weekly",
-        "api_mixpanel_ga_gpay_card_spend_totals_weekly",
-        "api_mixpanel_ga_gpay_crossdomain_daily",
-        "api_mixpanel_ga_gpay_funded_totals_weekly"
+        "api_execution_gpay_attribution_7d"
       ],
-      "downstream_direct_count": 3,
-      "downstream_transitive_count": 34,
+      "downstream_direct_count": 2,
+      "downstream_transitive_count": 17,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -72549,7 +71429,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 99,
+      "downstream_api_count": 83,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -72560,20 +71440,20 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
         "api_execution_gnosis_app_gpay_topups_cohort_monthly",
-        "api_execution_gnosis_app_gpay_topups_monthly"
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_gpay_wallets_daily",
+        "api_execution_gnosis_app_kpi_churn_rate_latest",
+        "api_execution_gnosis_app_kpi_dau_latest",
+        "api_execution_gnosis_app_kpi_gp_wallets_imported"
       ],
-      "downstream_direct_count": 12,
-      "downstream_transitive_count": 204,
+      "downstream_direct_count": 10,
+      "downstream_transitive_count": 165,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -72616,7 +71496,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 64,
+      "downstream_api_count": 48,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -72627,20 +71507,20 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
         "api_execution_gnosis_app_gpay_topups_cohort_monthly",
-        "api_execution_gnosis_app_gpay_topups_monthly"
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_gpay_wallets_daily",
+        "api_execution_gnosis_app_kpi_churn_rate_latest",
+        "api_execution_gnosis_app_kpi_dau_latest",
+        "api_execution_gnosis_app_kpi_gp_wallets_imported"
       ],
-      "downstream_direct_count": 6,
-      "downstream_transitive_count": 145,
+      "downstream_direct_count": 4,
+      "downstream_transitive_count": 106,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -72812,12 +71692,10 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_mixpanel_ga_gpay_crossdomain_daily"
-      ],
-      "downstream_direct_count": 1,
-      "downstream_transitive_count": 3,
+      "downstream_api_count": 0,
+      "downstream_api_models": [],
+      "downstream_direct_count": 0,
+      "downstream_transitive_count": 0,
       "explicit_contract": true,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -72860,12 +71738,10 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_mixpanel_ga_gpay_crossdomain_daily"
-      ],
+      "downstream_api_count": 0,
+      "downstream_api_models": [],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 4,
+      "downstream_transitive_count": 1,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -72908,22 +71784,14 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 11,
+      "downstream_api_count": 3,
       "downstream_api_models": [
         "api_execution_gpay_attribution_30d",
         "api_execution_gpay_attribution_60d",
-        "api_execution_gpay_attribution_7d",
-        "api_mixpanel_ga_campaign_composition",
-        "api_mixpanel_ga_campaign_funnel_weekly",
-        "api_mixpanel_ga_gpay_acquisition_weekly",
-        "api_mixpanel_ga_gpay_campaign_metrics_weekly",
-        "api_mixpanel_ga_gpay_campaign_retention_weekly",
-        "api_mixpanel_ga_gpay_card_spend_totals_weekly",
-        "api_mixpanel_ga_gpay_crossdomain_daily",
-        "api_mixpanel_ga_gpay_funded_totals_weekly"
+        "api_execution_gpay_attribution_7d"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 32,
+      "downstream_transitive_count": 15,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -73003,12 +71871,10 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 1,
-      "downstream_api_models": [
-        "api_mixpanel_ga_gpay_crossdomain_daily"
-      ],
+      "downstream_api_count": 0,
+      "downstream_api_models": [],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 5,
+      "downstream_transitive_count": 2,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -73080,17 +71946,14 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 6,
+      "downstream_api_count": 3,
       "downstream_api_models": [
         "api_execution_gpay_attribution_30d",
         "api_execution_gpay_attribution_60d",
-        "api_execution_gpay_attribution_7d",
-        "api_mixpanel_ga_gpay_campaign_metrics_weekly",
-        "api_mixpanel_ga_gpay_campaign_retention_weekly",
-        "api_mixpanel_ga_gpay_card_spend_totals_weekly"
+        "api_execution_gpay_attribution_7d"
       ],
-      "downstream_direct_count": 6,
-      "downstream_transitive_count": 15,
+      "downstream_direct_count": 4,
+      "downstream_transitive_count": 10,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -73229,7 +72092,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 133,
+      "downstream_api_count": 117,
       "downstream_api_models": [
         "api_execution_account_counterparty_graph",
         "api_execution_account_linked_entities_latest",
@@ -73243,17 +72106,17 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily"
+        "api_execution_gnosis_app_gpay_topups_by_token_daily",
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_gpay_wallets_daily"
       ],
-      "downstream_direct_count": 13,
-      "downstream_transitive_count": 253,
+      "downstream_direct_count": 12,
+      "downstream_transitive_count": 214,
       "explicit_contract": true,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -74858,7 +73721,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -74882,7 +73745,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 3,
-      "downstream_transitive_count": 487,
+      "downstream_transitive_count": 452,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -75822,7 +74685,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -75846,7 +74709,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 485,
+      "downstream_transitive_count": 450,
       "explicit_contract": false,
       "full_refresh_stages": [
         "all"
@@ -75905,7 +74768,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -75929,7 +74792,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 484,
+      "downstream_transitive_count": 449,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -76046,7 +74909,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -76070,7 +74933,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 486,
+      "downstream_transitive_count": 451,
       "explicit_contract": true,
       "full_refresh_stages": [
         "all"
@@ -76161,7 +75024,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 281,
+      "downstream_api_count": 266,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -76185,7 +75048,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 486,
+      "downstream_transitive_count": 451,
       "explicit_contract": false,
       "full_refresh_stages": [
         "all"
@@ -76275,7 +75138,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 200,
+      "downstream_api_count": 184,
       "downstream_api_models": [
         "api_execution_account_counterparty_graph",
         "api_execution_account_linked_entities_latest",
@@ -76291,15 +75154,15 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary"
+        "api_execution_gnosis_app_gpay_topups_by_token_daily",
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly"
       ],
       "downstream_direct_count": 11,
-      "downstream_transitive_count": 394,
+      "downstream_transitive_count": 352,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -76437,7 +75300,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 101,
+      "downstream_api_count": 85,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -76449,19 +75312,19 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
-        "api_execution_gnosis_app_gpay_topups_cohort_monthly"
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_gpay_wallets_daily",
+        "api_execution_gnosis_app_gt_active_wallets",
+        "api_execution_gnosis_app_gt_user_reconciliation"
       ],
       "downstream_direct_count": 7,
-      "downstream_transitive_count": 232,
+      "downstream_transitive_count": 190,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -76626,7 +75489,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 136,
+      "downstream_api_count": 120,
       "downstream_api_models": [
         "api_execution_account_counterparty_graph",
         "api_execution_account_linked_entities_latest",
@@ -76641,16 +75504,16 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily"
+        "api_execution_gnosis_app_gpay_topups_by_token_daily",
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily"
       ],
-      "downstream_direct_count": 6,
-      "downstream_transitive_count": 260,
+      "downstream_direct_count": 5,
+      "downstream_transitive_count": 221,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -76850,7 +75713,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -76874,7 +75737,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 28,
-      "downstream_transitive_count": 483,
+      "downstream_transitive_count": 448,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -78634,7 +77497,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 183,
+      "downstream_api_count": 167,
       "downstream_api_models": [
         "api_execution_account_counterparty_graph",
         "api_execution_account_linked_entities_latest",
@@ -78651,14 +77514,14 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
-        "api_execution_gnosis_app_circles_ecosystem_weekly_active_users"
+        "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
+        "api_execution_gnosis_app_gpay_topups_by_token_daily",
+        "api_execution_gnosis_app_gpay_topups_cohort_monthly",
+        "api_execution_gnosis_app_gpay_topups_monthly"
       ],
       "downstream_direct_count": 10,
-      "downstream_transitive_count": 339,
+      "downstream_transitive_count": 300,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -79072,7 +77935,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 66,
+      "downstream_api_count": 50,
       "downstream_api_models": [
         "api_execution_account_linked_entities_latest",
         "api_execution_account_profile_latest",
@@ -79083,20 +77946,20 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary",
-        "api_execution_gnosis_app_gp_card_ga_link_daily",
-        "api_execution_gnosis_app_gp_card_ga_volume_daily",
         "api_execution_gnosis_app_gpay_topups_by_token_daily",
         "api_execution_gnosis_app_gpay_topups_cohort_monthly",
-        "api_execution_gnosis_app_gpay_topups_monthly"
+        "api_execution_gnosis_app_gpay_topups_monthly",
+        "api_execution_gnosis_app_gpay_topups_weekly",
+        "api_execution_gnosis_app_gpay_volume_daily",
+        "api_execution_gnosis_app_gpay_wallets_daily",
+        "api_execution_gnosis_app_kpi_churn_rate_latest",
+        "api_execution_gnosis_app_kpi_dau_latest",
+        "api_execution_gnosis_app_kpi_gp_wallets_imported"
       ],
       "downstream_direct_count": 3,
-      "downstream_transitive_count": 158,
+      "downstream_transitive_count": 119,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -83590,7 +82453,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -83614,7 +82477,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 484,
+      "downstream_transitive_count": 449,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": true,
@@ -83659,7 +82522,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -83683,7 +82546,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 3,
-      "downstream_transitive_count": 488,
+      "downstream_transitive_count": 453,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -84671,7 +83534,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 66,
+      "downstream_api_count": 59,
       "downstream_api_models": [
         "api_execution_cow_batch_metrics_ts",
         "api_execution_cow_batch_routing_ts",
@@ -84695,7 +83558,7 @@
         "api_execution_gnosis_app_activity_by_action_weekly"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 119,
+      "downstream_transitive_count": 100,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -84791,7 +83654,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -84815,7 +83678,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 486,
+      "downstream_transitive_count": 451,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -84915,7 +83778,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -84939,7 +83802,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 3,
-      "downstream_transitive_count": 485,
+      "downstream_transitive_count": 450,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -85100,7 +83963,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -85124,7 +83987,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 3,
-      "downstream_transitive_count": 485,
+      "downstream_transitive_count": 450,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -85324,7 +84187,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 129,
+      "downstream_api_count": 122,
       "downstream_api_models": [
         "api_crawlers_data_distinct_projects_sectors_totals",
         "api_execution_circles_v2_crc20_prices_daily",
@@ -85340,15 +84203,15 @@
         "api_execution_gnosis_app_activity_by_action_daily",
         "api_execution_gnosis_app_activity_by_action_monthly",
         "api_execution_gnosis_app_activity_by_action_weekly",
-        "api_execution_gnosis_app_attribution_30d",
-        "api_execution_gnosis_app_attribution_60d",
-        "api_execution_gnosis_app_attribution_7d",
         "api_execution_gnosis_app_churn_monthly",
         "api_execution_gnosis_app_circles_ecosystem_weekly_active_users",
-        "api_execution_gnosis_app_funnel_summary"
+        "api_execution_gnosis_app_gpay_topups_by_token_daily",
+        "api_execution_gnosis_app_kpi_churn_rate_latest",
+        "api_execution_gnosis_app_kpi_dau_latest",
+        "api_execution_gnosis_app_kpi_mau_latest"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 231,
+      "downstream_transitive_count": 212,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -85391,7 +84254,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -85415,7 +84278,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 2,
-      "downstream_transitive_count": 484,
+      "downstream_transitive_count": 449,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -87117,7 +85980,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -87141,7 +86004,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 5,
-      "downstream_transitive_count": 491,
+      "downstream_transitive_count": 456,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -87470,7 +86333,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -87494,7 +86357,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 488,
+      "downstream_transitive_count": 453,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -87548,7 +86411,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -87572,7 +86435,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 488,
+      "downstream_transitive_count": 453,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -87626,7 +86489,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -87650,7 +86513,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 488,
+      "downstream_transitive_count": 453,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -87704,7 +86567,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -87728,7 +86591,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 1,
-      "downstream_transitive_count": 488,
+      "downstream_transitive_count": 453,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -87866,7 +86729,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -87890,7 +86753,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 13,
-      "downstream_transitive_count": 488,
+      "downstream_transitive_count": 453,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -88101,7 +86964,7 @@
         ]
       },
       "description_present": true,
-      "downstream_api_count": 280,
+      "downstream_api_count": 265,
       "downstream_api_models": [
         "api_dao_treasury_allocation_latest",
         "api_dao_treasury_holdings_by_class_ts",
@@ -88125,7 +86988,7 @@
         "api_execution_circles_v2_pools_latest"
       ],
       "downstream_direct_count": 19,
-      "downstream_transitive_count": 496,
+      "downstream_transitive_count": 461,
       "explicit_contract": false,
       "full_refresh_stages": null,
       "has_meta_full_refresh": false,
@@ -88556,7 +87419,7 @@
       "unique_key": null
     }
   },
-  "models_hash": "1cd1e88d41b5e7cf5284999bf19f98571fbe346b04fe35ea6e5d6f72b6a32d6f",
+  "models_hash": "0a3a5beb710ee8f5005bd66241c6a4db242ba559e89c92e9e88e225fdaf23c09",
   "project": "gnosis_dbt",
   "schema_version": 2
 }
